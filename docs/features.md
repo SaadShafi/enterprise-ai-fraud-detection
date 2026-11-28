@@ -19,3 +19,27 @@
 | POST | `/v1/transactions/score` | Python | Score a structured transaction, with reasons |
 | GET | `/v1/model/metrics` | Python | Validation metrics of the loaded model |
 | POST | `/v1/predict` | Python | Generic feature-vector scoring (used by Java) |
+- **Real data from Kaggle**: a loader for the PaySim dataset (`ml/paysim.py`). It keeps every fraud case, samples the legitimate ones and derives velocity from `nameOrig`/`step`. A one-click GitHub Actions workflow downloads the data, trains and publishes the metrics
+
+## Train on real Kaggle data
+
+The tests and demos use built-in synthetic data, so everything runs offline. To train on the
+real Kaggle dataset [`ealaxi/paysim1`](https://www.kaggle.com/datasets/ealaxi/paysim1):
+
+**In GitHub Actions (no setup on your machine)**
+1. On kaggle.com open **Settings, API, Create New Token** (downloads `kaggle.json`).
+2. In this repository open **Settings, Secrets and variables, Actions** and add `KAGGLE_USERNAME`
+   and `KAGGLE_KEY` from that file.
+3. Open **Actions, Train on Kaggle data, Run workflow**. Metrics appear in the run summary and the
+   trained model is attached as an artifact.
+
+**Locally**
+```bash
+cd python
+uv sync --group data            # installs the Kaggle client
+uv run python -m fraud.ml.train --source kaggle --download --data data/raw --rows 500000 --metrics metrics.json
+```
+
+> PaySim note: fraudulent transactions in PaySim are cancelled, so balance columns behave
+> differently for fraud rows. Treat balance-based metrics as optimistic and compare with
+> `--no-balance-features`.

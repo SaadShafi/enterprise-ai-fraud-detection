@@ -1,0 +1,52 @@
+name: Train on Kaggle data
+# Requires repository secrets KAGGLE_USERNAME and KAGGLE_KEY
+# (kaggle.com -> Settings -> API -> Create New Token).
+
+on:
+  workflow_dispatch:
+    inputs:
+      rows:
+        description: "Maximum rows to use (0 = all)"
+        required: false
+        default: "500000"
+
+permissions:
+  contents: read
+
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: python
+    env:
+      KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+      KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+      - name: Check Kaggle credentials
+        run: |
+          if [ -z "$KAGGLE_USERNAME" ] || [ -z "$KAGGLE_KEY" ]; then
+            echo "::error::Add the KAGGLE_USERNAME and KAGGLE_KEY repository secrets first."
+            exit 1
+          fi
+      - run: uv sync --group data
+      - name: Download data and train
+        run: uv run python -m fraud.ml.train --source kaggle --download --data data/raw --rows "${{ inputs.rows }}" --out models/fraud.joblib --metrics metrics.json
+      - name: Publish metrics to the run summary
+        run: |
+          echo "## Metrics on Kaggle data" >> "$GITHUB_STEP_SUMMARY"
+          echo '```json' >> "$GITHUB_STEP_SUMMARY"
+          cat metrics.json >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kaggle-training-results
+          path: |
+            python/metrics.json
+            python/models/
+          if-no-files-found: ignore

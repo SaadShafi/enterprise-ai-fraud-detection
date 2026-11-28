@@ -14,6 +14,7 @@ dependencies = [
     "numpy>=1.26",
     "scikit-learn>=1.5",
     "joblib>=1.4",
+    "pandas>=2.2",
 ]
 
 [dependency-groups]
@@ -24,6 +25,9 @@ dev = [
     "ruff>=0.6",
     "mypy>=1.11",
     "pip-audit>=2.7",
+]
+data = [
+    "kaggle>=1.6.17",
 ]
 
 [build-system]
@@ -56,5 +60,5 @@ pythonpath = ["src"]
 addopts = "--cov=fraud --cov-report=term-missing --cov-fail-under=85"
 
 [[tool.mypy.overrides]]
-module = ["sklearn.*", "joblib.*"]
+module = ["sklearn.*", "joblib.*", "pandas.*", "kaggle.*"]
 ignore_missing_imports = true

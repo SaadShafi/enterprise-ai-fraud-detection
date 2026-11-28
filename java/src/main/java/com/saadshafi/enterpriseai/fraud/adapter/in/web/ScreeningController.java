@@ -39,7 +39,7 @@ public class ScreeningController {
 
     public record ScreenRequest(
             @NotBlank @Size(max = 64) @Pattern(regexp = "[A-Za-z0-9._-]+") String transactionId,
-            @NotBlank @Pattern(regexp = "PAYMENT|TRANSFER|CASH_OUT|DEBIT") String type,
+            @NotBlank @Pattern(regexp = "PAYMENT|TRANSFER|CASH_OUT|CASH_IN|DEBIT") String type,
             @PositiveOrZero double amount,
             @PositiveOrZero double senderBalanceBefore,
             @Min(0) @Max(10_000) int transactionsLastHour,

@@ -15,7 +15,7 @@ from fraud.ml.features import featurize, to_matrix
 class TransactionIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    tx_type: Literal["PAYMENT", "TRANSFER", "CASH_OUT", "DEBIT"]
+    tx_type: Literal["PAYMENT", "TRANSFER", "CASH_OUT", "CASH_IN", "DEBIT"]
     amount: float = Field(ge=0, le=1e9)
     old_balance_orig: float = Field(ge=0, le=1e10)
     new_balance_orig: float = Field(ge=0, le=1e10)
