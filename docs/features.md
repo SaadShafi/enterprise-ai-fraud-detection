@@ -23,6 +23,9 @@
 
 ## Train on real Kaggle data
 
+**Run it in the browser:** the public Kaggle notebook [Explainable Fraud Detection on PaySim](https://www.kaggle.com/code/saadshafi/explainable-fraud-detection-on-paysim) trains on the real data with this
+repository's code and shows the results. Its source is in the `notebooks/` folder.
+
 The tests and demos use built-in synthetic data, so everything runs offline. To train on the
 real Kaggle dataset [`ealaxi/paysim1`](https://www.kaggle.com/datasets/ealaxi/paysim1):
 
